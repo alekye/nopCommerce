@@ -1,0 +1,93 @@
+﻿@{
+    Layout = "_Root.Head";
+}
+@{
+    var homePage = String.Empty;
+    var additionalClass = String.Empty;
+    var homePageMainSliderHtml = String.Empty;
+
+    var controllerName = Url.ActionContext.RouteData.Values["controller"].ToString();
+
+    var isHomePage = controllerName.Equals("home", StringComparison.InvariantCultureIgnoreCase);
+    if (isHomePage)
+    {
+        homePage = "home";
+        var homePageMainSliderResult = await Component.InvokeAsync("Widget", new { widgetZone = "home_page_main_slider" });
+        homePageMainSliderHtml = await homePageMainSliderResult.RenderHtmlContentAsync();
+
+        if (!String.IsNullOrEmpty(homePageMainSliderHtml))
+        {
+            additionalClass = "home-slider";
+        }
+    }
+}
+
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyStartHtmlTagAfter })
+@{ await Html.RenderPartialAsync("_Notifications"); }
+@{ await Html.RenderPartialAsync("_JavaScriptDisabledWarning"); }
+
+<div class="master-wrapper-page @homePage @additionalClass">
+    @await Component.InvokeAsync(typeof(AdminHeaderLinksViewComponent))
+    @{ await Html.RenderPartialAsync("_Header"); }
+    <div class="overlayOffCanvas"></div>
+    <div class="responsive-nav-wrapper-parent">
+        <div class="responsive-nav-wrapper">
+            <div class="responsive-nav-inner">
+                <div class="personal-button" id="header-links-opener">
+                    <span>@T("SevenSpikes.Themes.Common.Personal")</span>
+                </div>
+                <div class="menu-title">
+                    <span>@T("SevenSpikes.Themes.Common.MenuTitle")</span>
+                </div>
+                <div class="search-wrap">
+                    <span>@T("Search")</span>
+                </div>
+                <div class="filters-button">
+                    <span>@T("SevenSpikes.Themes.Common.Filters")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="subheader-wrapper">
+        <div class="logo-wrapper">
+            <div class="header-logo">
+                @await Component.InvokeAsync(typeof(LogoViewComponent))
+            </div>
+        </div>
+        <div class="justAFixingDivBefore"></div>
+        <div class="headerMenuParent">
+            <div class="header-menu">
+                <div class="close-menu">
+                    <span>@T("SevenSpikes.Themes.Common.CloseMenu")</span>
+                </div>
+                @{
+                    var menu = await Component.InvokeAsync("Widget", new { widgetZone = "theme_header_menu" });
+                }
+                @if (String.IsNullOrEmpty(await menu.RenderHtmlContentAsync()))
+                {
+                    @await Component.InvokeAsync(typeof(MainMenuViewComponent))
+                }
+                else
+                {
+                    @menu
+                }
+            </div>
+        </div>
+    </div>
+    @Html.Raw(homePageMainSliderHtml)
+    <div class="master-wrapper-content" id="main" role="main">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContentBefore })
+        @*ajax loading window*@
+        <div class="ajax-loading-block-window" style="display: none">
+            <div class="loading-image">
+            </div>
+        </div>
+        <div class="master-column-wrapper">
+            @RenderBody()
+        </div>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.ContentAfter })
+    </div>
+</div>
+@await Component.InvokeAsync(typeof(FooterViewComponent))
+@await Component.InvokeAsync(typeof(EuCookieLawViewComponent))
+@await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.BodyEndHtmlTagBefore })

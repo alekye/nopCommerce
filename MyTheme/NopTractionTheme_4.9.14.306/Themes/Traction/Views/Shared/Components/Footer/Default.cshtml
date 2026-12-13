@@ -1,0 +1,100 @@
+@model FooterModel
+
+@using Nop.Core
+@using Nop.Core.Domain.Tax
+@using Nop.Core.Domain.Topics
+@using Nop.Services.Configuration
+
+@inject ISettingService settingService
+@inject IStoreContext storeContext
+@inject IWorkContext workContext
+
+@{
+    var storeId = (await storeContext.GetCurrentStoreAsync()).Id;
+    var removeCopyright = await settingService.GetSettingByKeyAsync("tractionthemesettings.removecopyright", false, storeId, true);
+    var removeDesignedBy = await settingService.GetSettingByKeyAsync("tractionthemesettings.removedesignedby", false, storeId, true);
+}
+
+<div class="footer">
+    <div class="footer-upper">
+        <div class="center">
+            <div class="footer-block contacts">
+                <div class="title">
+                    <strong>@T("SevenSpikes.Themes.Traction.Common.FooterContact")</strong>
+                </div>
+                <ul>
+                    <li class="phone">@T("SevenSpikes.Themes.Traction.Common.Phone")</li>
+                    <li class="fax">@T("SevenSpikes.Themes.Traction.Common.Fax")</li>
+                    <li class="mobile">@T("SevenSpikes.Themes.Traction.Common.Mobile")</li>
+                    <li class="email">@T("SevenSpikes.Themes.Traction.Common.EmailName")@T("SevenSpikes.Themes.Traction.Common.EmailAt")@T("SevenSpikes.Themes.Traction.Common.EmailDomain")</li>
+                    <li class="skype">@T("SevenSpikes.Themes.Traction.Common.Skype")</li>
+                </ul>
+            </div>
+            @* v4.9: footer menus are driven by Admin > Menus (MenuType.Footer) *@
+            @await Component.InvokeAsync(typeof(FooterMenuViewComponent))
+            @await Component.InvokeAsync("Widget", new { widgetZone = "traction_new_products_footer" })
+            <div class="footer-block">
+                @await Component.InvokeAsync(typeof(HomepageNewsViewComponent))
+            </div>
+        </div>
+    </div>
+    <div class="footer-middle">
+        <div class="center">
+            @await Component.InvokeAsync(typeof(SocialButtonsViewComponent))
+            @await Component.InvokeAsync(typeof(NewsLetterBoxViewComponent))
+            <ul class="accepted-payment-methods">
+                <li class="method1"></li>
+                <li class="method2"></li>
+                <li class="method3"></li>
+                <li class="method4"></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-lower">
+        <div class="center">
+            <div class="footer-disclaimer">
+                <span>@T("Content.CopyrightNotice", DateTime.Now.Year, Model.StoreName)</span>
+                @if (Model.DisplayTaxShippingInfoFooter)
+                {
+                    var inclTax = await workContext.GetTaxDisplayTypeAsync() == TaxDisplayType.IncludingTax;
+                    <span class="footer-tax-shipping">
+                        @T(inclTax ? "Footer.TaxShipping.InclTax" : "Footer.TaxShipping.ExclTax", await NopUrl.RouteTopicUrlAsync("shippinginfo"))
+                    </span>
+                }
+            </div>
+            @if (!removeCopyright)
+            {
+                <div class="footer-powered-by">
+                    Powered by <a href="@(OfficialSite.Main)" target="_blank" @(Model.IsHomePage ? string.Empty : "rel=nofollow")>nopCommerce</a>
+                    @*Would you like to remove the "Powered by nopCommerce" link in the bottom of the footer?
+                        Please find more info here https://www.nopcommerce.com/nopcommerce-copyright-removal-key*@
+                </div>
+            }
+            @if (!removeDesignedBy)
+            {
+                <div class="footer-designed-by">
+                    Designed by <a href="https://www.nop-templates.com/" target="_blank">Nop-Templates.com</a>
+                </div>
+            }
+            <div class="footer-store-theme">
+                @await Component.InvokeAsync(typeof(StoreThemeSelectorViewComponent))
+            </div>
+        </div>
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.Footer, additionalData = Model })
+
+    <script type="text/javascript" asp-location="Footer">
+        $(function() {
+            var maxHeight = -1;
+
+            $('.footer-block>ul, .footer-block .news-items').each(function () {
+                maxHeight = maxHeight > $(this).height() ? maxHeight : $(this).height();
+            });
+
+            $('.footer-block>ul, .footer-block .news-items').each(function () {
+                $(this).height(maxHeight);
+            });
+        });
+    </script>
+</div>
+

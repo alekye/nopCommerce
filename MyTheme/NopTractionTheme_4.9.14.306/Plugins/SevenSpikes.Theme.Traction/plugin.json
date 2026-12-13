@@ -1,0 +1,12 @@
+﻿{
+  "Group": "7Spikes",
+  "FriendlyName": "Nop Traction Theme",
+  "SystemName": "SevenSpikes.Theme.Traction",
+  "Version": "4.9",
+  "SupportedVersions": [ "4.90" ],
+  "DependsOnSystemNames": [ "SevenSpikes.Core" ],
+  "Author": "Seven Spikes Ltd",
+  "DisplayOrder": 10,
+  "FileName": "SevenSpikes.Theme.Traction.dll",
+  "Description": "This plugin allows you to configure the Traction theme settings"
+}
