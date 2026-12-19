@@ -38,14 +38,37 @@ public partial class ProductDocumentsViewComponent : NopViewComponent
     /// </returns>
     public async Task<IViewComponentResult> InvokeAsync(string widgetZone, object additionalData)
     {
-        if (additionalData is not ProductDetailsModel productModel)
+        var productId = GetProductId(additionalData);
+        if (productId == 0)
             return Content(string.Empty);
 
-        var model = await _productDocumentModelFactory.PreparePublicProductDocumentsModelAsync(productModel.Id);
+        var model = await _productDocumentModelFactory.PreparePublicProductDocumentsModelAsync(productId);
         if (!model.Documents.Any())
             return Content(string.Empty);
 
         return View("~/Plugins/Widgets.ProProductDocuments/Views/ProductDocuments.cshtml", model);
+    }
+
+    #endregion
+
+    #region Utilities
+
+    /// <summary>
+    /// Get a product identifier from the widget zone data
+    /// </summary>
+    /// <param name="additionalData">Additional data passed to the widget zone</param>
+    /// <returns>Product identifier</returns>
+    protected virtual int GetProductId(object additionalData)
+    {
+        if (additionalData is ProductDetailsModel productModel)
+            return productModel.Id;
+
+        //quick tabs attachments tab: the product identifier is put into RouteData by ProductTabController
+        if (RouteData.Values.TryGetValue("productid", out var productIdValue)
+            && int.TryParse(productIdValue?.ToString(), out var productId))
+            return productId;
+
+        return 0;
     }
 
     #endregion

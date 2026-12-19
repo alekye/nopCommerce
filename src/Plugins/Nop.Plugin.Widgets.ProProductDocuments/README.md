@@ -1,8 +1,9 @@
 # Pro product documents plugin
 
-Adds a **Downloads** block to the product details page. Store admins can upload any number of
-documents (manuals, datasheets, PDF files, etc.) to a product and manage them right from the
-product edit page — similar to a "Downloads" tab on many product pages.
+Displays the documents of a product in the **Attachments** tab of the **Nop Quick Tabs** plugin
+on the product details page (widget zone `quick_tabs_product_attachments_tab`). Store admins can
+upload any number of documents (manuals, datasheets, PDF files, etc.) to a product and manage them
+right from the product edit page.
 
 ## Requirements
 
@@ -23,9 +24,12 @@ product edit page — similar to a "Downloads" tab on many product pages.
 3. Choose a file (optionally enter a title) and click **Upload document**.
 4. Edit the title, display order or "Is active" flag of an existing document and click the save icon,
    or delete it with the trash icon.
-5. The product details page displays a **Downloads** block with all active documents:
+5. The product details page displays the product's active documents in the **Attachments** tab
+   (enable it in **Seven Spikes → Nop Quick Tabs → Settings → Enable Product Attachments tab**;
+   the tab is only shown when the product has at least one active document):
    clicking the file name downloads the file; the **View** button opens previewable files (PDF, images, text)
    inline in a new browser tab. The View button is hidden for non-previewable types (docx, zip, CAD, ...).
+   Documents are per product, so every product shows only its own documents.
 
 Documents are served from `~/productdocuments/download/{id}` (inline for previewable types) and
 `~/productdocuments/download/{id}?download=true` (forced download) without authentication.

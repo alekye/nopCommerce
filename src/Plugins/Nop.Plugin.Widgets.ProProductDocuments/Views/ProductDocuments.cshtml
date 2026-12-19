@@ -1,41 +1,51 @@
 @model Nop.Plugin.Widgets.ProProductDocuments.Models.PublicProductDocumentsModel
 
 @{
-    NopHtml.AddCssFileParts("~/Plugins/Widgets.ProProductDocuments/Content/css/styles.css");
+    var stylesHref = Url.Content("~/Plugins/Widgets.ProProductDocuments/Content/css/styles.css");
 }
+@Html.Raw($"<link rel=\"stylesheet\" href=\"{stylesHref}\" />")
 
 <div class="product-documents-box">
-    <h2 class="title">@T("Plugins.Widgets.ProProductDocuments.PublicTitle")</h2>
     <ul class="product-documents-list">
         @foreach (var document in Model.Documents)
         {
             <li class="product-document-item">
                 <div class="product-document-info">
-                    <span class="product-document-badge">@document.FileExtension.ToUpperInvariant()</span>
                     <a class="product-document-title"
                        href="@Url.RouteUrl(ProductDocumentsDefaults.DownloadRouteName, new { id = document.Id, download = "true" })"
                        title="@T("Plugins.Widgets.ProProductDocuments.DownloadDocument")">
                         @document.Title
                     </a>
-                    @if (!string.IsNullOrEmpty(document.FileSizeFormatted))
-                    {
-                        <span class="product-document-size">@document.FileSizeFormatted</span>
-                    }
+                    <span class="product-document-meta">
+                        <span class="product-document-type">@document.FileExtension.ToUpperInvariant()</span>@(string.IsNullOrEmpty(document.FileSizeFormatted) ? string.Empty : $" · {document.FileSizeFormatted}")
+                    </span>
                 </div>
-                @if (document.CanView)
-                {
-                    <a class="product-document-view"
-                       href="@Url.RouteUrl(ProductDocumentsDefaults.DownloadRouteName, new { id = document.Id })"
-                       target="_blank"
-                       rel="noopener"
-                       title="@T("Plugins.Widgets.ProProductDocuments.ViewDocument")">
-                        <svg class="product-document-view-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
-                            <circle cx="12" cy="12" r="3"></circle>
+                <div class="product-document-actions">
+                    @if (document.CanView)
+                    {
+                        <a class="product-document-action product-document-view"
+                           href="@Url.RouteUrl(ProductDocumentsDefaults.DownloadRouteName, new { id = document.Id })"
+                           target="_blank"
+                           rel="noopener"
+                           title="@T("Plugins.Widgets.ProProductDocuments.ViewDocument")">
+                            <svg class="product-document-view-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <span>@T("Plugins.Widgets.ProProductDocuments.ViewDocument")</span>
+                        </a>
+                    }
+                    <a class="product-document-action product-document-download"
+                       href="@Url.RouteUrl(ProductDocumentsDefaults.DownloadRouteName, new { id = document.Id, download = "true" })"
+                       title="@T("Plugins.Widgets.ProProductDocuments.DownloadDocument")">
+                        <svg class="product-document-view-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
                         </svg>
-                        <span>@T("Plugins.Widgets.ProProductDocuments.ViewDocument")</span>
+                        <span>@T("Plugins.Widgets.ProProductDocuments.DownloadDocument")</span>
                     </a>
-                }
+                </div>
             </li>
         }
     </ul>

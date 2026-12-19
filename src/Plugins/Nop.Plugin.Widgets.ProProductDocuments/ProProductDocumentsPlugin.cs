@@ -50,7 +50,7 @@ public class ProProductDocumentsPlugin : BasePlugin, IWidgetPlugin
     {
         return Task.FromResult<IList<string>>(new List<string>
         {
-            PublicWidgetZones.ProductDetailsBeforeCollateral,
+            ProductDocumentsDefaults.QuickTabsAttachmentsWidgetZone,
             AdminWidgetZones.ProductDetailsBlock
         });
     }
